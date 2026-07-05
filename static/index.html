@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showtime — Prop Probability Lab</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232a78d6'/%3E%3Cpath d='M3 11l3-4 2.5 2L13 4' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <h1>Showtime</h1>
+    <span class="tagline">Prop probability lab — historical evidence, not betting advice</span>
+    <div class="badges">
+      <span class="badge age">21+</span>
+      <span class="badge" id="sample-badge" title="All players and stats are synthetic sample data">SAMPLE DATA</span>
+      <span class="badge" id="freshness" title="">Data: …</span>
+    </div>
+  </header>
+
+  <!-- Selection flow: sport → player → market → line/side → context -->
+  <section class="card" id="selector">
+    <h2>1 · Pick a bet <span class="hint">— sport, player, market, then the line you want to test</span></h2>
+    <div class="controls">
+      <div class="field">
+        <label for="sport">Sport</label>
+        <div class="seg" id="sport-seg">
+          <button data-sport="nfl" class="active">NFL</button>
+          <button data-sport="nba">NBA</button>
+        </div>
+      </div>
+      <div class="field search-wrap">
+        <label for="player-search">Player</label>
+        <input id="player-search" placeholder="Search players…" autocomplete="off">
+        <div class="search-list hidden" id="player-list"></div>
+      </div>
+      <div class="field">
+        <label for="market">Bet type</label>
+        <select id="market" disabled><option>Pick a player first</option></select>
+      </div>
+      <div class="field">
+        <label for="line">Line</label>
+        <input id="line" type="number" step="0.5" disabled>
+      </div>
+      <div class="field">
+        <label>Side</label>
+        <div class="seg" id="side-seg">
+          <button data-side="over" class="active">Over</button>
+          <button data-side="under">Under</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:18px">2 · Game context <span class="hint">— auto-filled from the next scheduled game when available; edit to test scenarios</span></h2>
+    <div class="ctx-row">
+      <div class="field">
+        <label for="ctx-opponent">Opponent</label>
+        <select id="ctx-opponent"><option value="">—</option></select>
+      </div>
+      <div class="field">
+        <label for="ctx-homeaway">Home / away</label>
+        <select id="ctx-homeaway">
+          <option value="">—</option><option value="home">Home</option><option value="away">Away</option>
+        </select>
+      </div>
+      <div class="field" id="ctx-venue-field">
+        <label for="ctx-dome">Venue</label>
+        <select id="ctx-dome">
+          <option value="">—</option><option value="outdoor">Outdoor</option><option value="dome">Dome</option>
+        </select>
+      </div>
+      <div class="field" id="ctx-wind-field">
+        <label for="ctx-wind">Wind (mph)</label>
+        <input id="ctx-wind" type="number" min="0" max="50" step="1">
+      </div>
+      <div class="field">
+        <label for="ctx-rest">Rest days</label>
+        <input id="ctx-rest" type="number" min="0" max="30" step="1">
+      </div>
+    </div>
+    <div class="ctx-note" id="ctx-note"></div>
+    <div class="actions">
+      <button class="primary" id="evaluate" disabled>Evaluate probability</button>
+      <span class="loading hidden" id="loading">Crunching game logs…</span>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <div id="results" class="hidden">
+    <div class="results-grid">
+      <section class="card" id="summary-card"></section>
+      <section class="card">
+        <h2>What moves the number <span class="hint">— marginal impact of each factor, in probability points</span></h2>
+        <div id="factors"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 id="trend-title">Game log vs line</h2>
+      <div class="legend" id="trend-legend"></div>
+      <div class="chart-block" id="trend-chart"></div>
+      <button class="toggle-table" id="trend-table-btn">Show data table</button>
+      <div id="trend-table" class="hidden" style="margin-top:10px; overflow-x:auto;"></div>
+    </section>
+
+    <div class="results-grid">
+      <section class="card">
+        <h2>Hit rate by window</h2>
+        <div id="windows"></div>
+      </section>
+      <section class="card">
+        <h2 id="dist-title">Distribution vs line</h2>
+        <div class="chart-block" id="dist-chart"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Model accountability -->
+  <section class="card">
+    <h2>Model accuracy <span class="hint">— walk-forward backtest on historical lines; every live evaluation is logged and scored</span></h2>
+    <button class="ghost" id="calib-btn">Run calibration report</button>
+    <div id="calibration" style="margin-top:12px"></div>
+  </section>
+
+  <footer class="disclaimer" id="disclaimer-text"></footer>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<script src="app.js"></script>
+</body>
+</html>
